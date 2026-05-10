@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c10;
+  --surface: #0d1117;
+  --surface2: #161b22;
+  --border: #21262d;
+  --cyan: #00f5ff;
+  --cyan-dim: rgba(0,245,255,0.15);
+  --green: #39d353;
+  --orange: #f78166;
+  --yellow: #e3b341;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scanline effect */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* NAVBAR */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,12,16,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan), 0 0 40px rgba(0,245,255,0.3);
+  text-decoration: none;
+}
+
+.logo span { color: var(--text); }
+
+nav ul {
+  list-style: none;
+  display: flex; gap: 4px;
+}
+
+nav ul li a {
+  display: block;
+  padding: 6px 14px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+nav ul li a:hover, nav ul li a.active {
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+
+.nav-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.nav-search:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* HERO */
+.hero {
+  position: relative;
+  height: 480px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background: 
+    radial-gradient(ellipse at 70% 50%, rgba(0,245,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, rgba(57,211,83,0.06) 0%, transparent 50%),
+    linear-gradient(135deg, #080c10 0%, #0d1520 50%, #080c10 100%);
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: 
+    linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 24px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  height: 100%;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(57,211,83,0.1);
+  border: 1px solid rgba(57,211,83,0.3);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  margin-bottom: 16px;
+  animation: pulse-green 2s ease-in-out infinite;
+}
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(57,211,83,0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(57,211,83,0); }
+}
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+
+.hero h1 .accent { color: var(--cyan); text-shadow: 0 0 30px var(--cyan); }
+
+.hero p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  max-width: 440px;
+}
+
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg);
+  box-shadow: 0 0 20px rgba(0,245,255,0.3);
+}
+.btn-primary:hover { box-shadow: 0 0 30px rgba(0,245,255,0.5); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* Featured card on hero right */
+.hero-featured {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.hero-featured:hover { border-color: var(--cyan); }
+
+.hero-featured-img {
+  height: 200px;
+  background: linear-gradient(135deg, #1a2332 0%, #0d2137 50%, #1a1032 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-featured-img::after {
+  content: 'DESTAQUE';
+  position: absolute; top: 12px; left: 12px;
+  background: var(--orange);
+  color: white;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.hero-featured-body { padding: 16px; }
+.hero-featured-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+.hero-featured-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+.hero-featured-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rating {
+  display: flex; align-items: center; gap: 4px;
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+/* MAIN LAYOUT */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+/* Section header */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+}
+
+.section-title::before {
+  content: '';
+  width: 4px; height: 24px;
+  background: var(--cyan);
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.see-all {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--cyan);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.see-all:hover { opacity: 1; }
+
+/* NEWS GRID */
+.news-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.news-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+.news-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+
+.card-img {
+  background: linear-gradient(135deg, #1a2332, #0d2137);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  flex-shrink: 0;
+}
+.news-card.large .card-img { height: 220px; }
+.news-card:not(.large) .card-img { height: 130px; font-size: 2rem; }
+
+.card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+
+.card-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.tag-news { color: var(--cyan); }
+.tag-review { color: var(--yellow); }
+.tag-guide { color: var(--green); }
+.tag-tech { color: var(--orange); }
+
+.card-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  flex: 1;
+}
+.news-card.large .card-body h3 { font-size: 1.5rem; }
+
+.card-body p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  margin-top: auto;
+}
+
+/* REVIEWS SECTION */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.review-card:hover {
+  border-color: var(--yellow);
+  transform: translateY(-3px);
+}
+
+.review-img {
+  height: 140px;
+  background: linear-gradient(135deg, #1a2332, #1a1032);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  position: relative;
+}
+
+.score-badge {
+  position: absolute;
+  bottom: 10px; right: 10px;
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.score-9 { background: var(--green); color: var(--bg); }
+.score-8 { background: var(--cyan); color: var(--bg); }
+.score-7 { background: var(--yellow); color: var(--bg); }
+
+.review-body { padding: 14px; }
+.review-body h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+.review-body p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* GUIDES */
+.guides-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.guide-item {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: inherit;
+}
+.guide-item:hover {
+  border-color: var(--green);
+  background: rgba(57,211,83,0.03);
+}
+
+.guide-icon {
+  width: 48px; height: 48px;
+  background: rgba(57,211,83,0.1);
+  border: 1px solid rgba(57,211,83,0.2);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.guide-info { flex: 1; }
+.guide-info h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+.guide-info p {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.guide-arrow {
+  color: var(--green);
+  font-size: 1.2rem;
+  opacity: 0.5;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.guide-item:hover .guide-arrow { opacity: 1; transform: translateX(4px); }
+
+/* TICKER */
+.ticker-wrap {
+  background: var(--cyan);
+  padding: 8px 0;
+  overflow: hidden;
+  border-top: none;
+  border-bottom: 1px solid rgba(0,245,255,0.3);
+  margin-bottom: 40px;
+}
+.ticker {
+  display: flex;
+  gap: 0;
+  animation: ticker 25s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 32px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--bg);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ticker-item::after { content: '//'; opacity: 0.4; }
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* BOTTOM NAV (mobile) */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(13,17,23,0.98);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  z-index: 100;
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s;
+  border: none; background: none;
+}
+.bottom-nav-item.active { color: var(--cyan); }
+.bottom-nav-item:hover { color: var(--cyan); }
+
+.nav-icon { font-size: 1.3rem; }
+
+/* Spacing for bottom nav */
+.spacer { height: 80px; }
+
+/* ===== MONETIZAÇÃO ===== */
+
+/* Banner AdSense */
+.ad-banner {
+  width: 100%;
+  background: var(--surface);
+  border: 1px dashed rgba(0,245,255,0.2);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.ad-banner:hover { border-color: rgba(0,245,255,0.5); }
+.ad-banner::before {
+  content: 'PUBLICIDADE';
+  position: absolute; top: 6px; right: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  opacity: 0.5;
+}
+.ad-banner-leaderboard { height: 90px; margin-bottom: 36px; }
+.ad-banner-rectangle { height: 250px; }
+.ad-banner-inner {
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.ad-banner-inner span {
+  display: block;
+  font-size: 0.65rem;
+  opacity: 0.5;
+  margin-top: 4px;
+}
+
+/* Afiliados */
+.affiliate-section { margin-bottom: 48px; }
+
+.affiliate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.affiliate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex; flex-direction: column;
+  gap: 12px;
+  transition: all 0.25s;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+.affiliate-card::after {
+  content: 'AFILIADO';
+  position: absolute; top: 8px; right: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  opacity: 0.4;
+}
+.affiliate-card:hover {
+  border-color: var(--yellow);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.affiliate-img {
+  height: 100px;
+  background: linear-gradient(135deg, #1a2332, #0d1520);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+}
+
+.affiliate-info { flex: 1; }
+.affiliate-info h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+.affiliate-info p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.affiliate-price {
+  display: flex; align-items: center; gap: 8px;
+}
+.price-new {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--green);
+  letter-spacing: 0.02em;
+}
+.price-old {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.price-off {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  background: rgba(57,211,83,0.15);
+  color: var(--green);
+  border: 1px solid rgba(57,211,83,0.3);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.btn-affiliate {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px;
+  background: var(--yellow);
+  color: var(--bg);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  border: none; cursor: pointer;
+  text-decoration: none;
+}
+.btn-affiliate:hover {
+  background: #f0c050;
+  box-shadow: 0 0 20px rgba(227,179,65,0.4);
+}
+
+/* Sidebar ad (meio de página) */
+.content-with-sidebar {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.sidebar-ad {
+  position: sticky;
+  top: 72px;
+  height: fit-content;
+}
+
+/* Premium banner */
+.premium-banner {
+  background: linear-gradient(135deg, #1a0d3c 0%, #0d1f3c 50%, #0d2a1a 100%);
+  border: 1px solid rgba(0,245,255,0.2);
+  border-radius: 12px;
+  padding: 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.premium-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0,245,255,0.03), transparent);
+  animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { transform: translateX(-100%); }
+  50% { transform: translateX(100%); }
+}
+.premium-text h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.premium-text h3 span { color: var(--cyan); }
+.premium-text p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.premium-perks {
+  display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap;
+}
+.perk {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+.perk::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+}
+.premium-cta { flex-shrink: 0; text-align: center; }
+.premium-price {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--cyan);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.premium-price span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+.premium-cta p {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 900px) {
+  .affiliate-grid { grid-template-columns: 1fr 1fr; }
+  .content-with-sidebar { grid-template-columns: 1fr; }
+  .sidebar-ad { display: none; }
+  .premium-banner { flex-direction: column; text-align: center; }
+  .premium-perks { justify-content: center; }
+}
+@media (max-width: 600px) {
+  .affiliate-grid { grid-template-columns: 1fr; }
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-content > * { animation: fadeUp 0.6s ease forwards; }
+.hero-content > *:nth-child(2) { animation-delay: 0.15s; opacity: 0; }
+
+.news-card, .review-card {
+  animation: fadeUp 0.5s ease both;
+}
+.news-grid .news-card:nth-child(1) { animation-delay: 0.1s; }
+.news-grid .news-card:nth-child(2) { animation-delay: 0.2s; }
+.news-grid .news-card:nth-child(3) { animation-delay: 0.3s; }
+.reviews-grid .review-card:nth-child(1) { animation-delay: 0.1s; }
+.reviews-grid .review-card:nth-child(2) { animation-delay: 0.2s; }
+.reviews-grid .review-card:nth-child(3) { animation-delay: 0.3s; }
+.reviews-grid .review-card:nth-child(4) { animation-delay: 0.4s; }
+
+@media (max-width: 900px) {
+  .news-grid { grid-template-columns: 1fr 1fr; }
+  .news-card.large { grid-column: span 2; }
+  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+  nav ul { display: none; }
+  .hero-content { grid-template-columns: 1fr; }
+  .hero-featured { display: none; }
+  .hero { height: auto; padding-bottom: 40px; }
+}
+
+@media (max-width: 600px) {
+  .news-grid { grid-template-columns: 1fr; }
+  .news-card.large { grid-column: span 1; }
+  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">GAME<span>ZONE</span></a>
+  <ul>
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#">Notícias</a></li>
+    <li><a href="#">Reviews</a></li>
+    <li><a href="#">Guias</a></li>
+    <li><a href="#">Tech</a></li>
+  </ul>
+  <div class="nav-search">⌕ Buscar...</div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item">🔥 GTA VI confirmado para 2025</span>
+    <span class="ticker-item">⚡ RTX 5090 bate recordes</span>
+    <span class="ticker-item">🎮 PS6 em desenvolvimento</span>
+    <span class="ticker-item">🏆 The Game Awards em dezembro</span>
+    <span class="ticker-item">💻 Intel Arc B580 chega ao Brasil</span>
+    <span class="ticker-item">🎯 Valorant Season 10 ao vivo</span>
+    <span class="ticker-item">🔥 GTA VI confirmado para 2025</span>
+    <span class="ticker-item">⚡ RTX 5090 bate recordes</span>
+    <span class="ticker-item">🎮 PS6 em desenvolvimento</span>
+    <span class="ticker-item">🏆 The Game Awards em dezembro</span>
+    <span class="ticker-item">💻 Intel Arc B580 chega ao Brasil</span>
+    <span class="ticker-item">🎯 Valorant Season 10 ao vivo</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">AO VIVO — Cobertura em tempo real</div>
+      <h1>O UNIVERSO <span class="accent">GAMER</span> EM UM SÓ LUGAR</h1>
+      <p>Notícias, reviews aprofundados, guias e tudo sobre tecnologia. Atualizado diariamente para você ficar à frente do game.</p>
+      <div class="hero-btns">
+        <a href="#" class="btn btn-primary">▶ Ver Notícias</a>
+        <a href="#" class="btn btn-secondary">⭐ Top Reviews</a>
+      </div>
+    </div>
+    <div class="hero-featured">
+      <div class="hero-featured-img">🎮</div>
+      <div class="hero-featured-body">
+        <div class="hero-featured-tag">// Review em Destaque</div>
+        <h3>ELDEN RING: NIGHTREIGN</h3>
+        <div class="hero-featured-meta">
+          <span>GameZone Staff</span>
+          <div class="rating">★ 9.5 <span style="color:var(--muted);font-weight:400">/10</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- BANNER ADSENSE LEADERBOARD (728x90) -->
+  <!-- Cole seu código do Google AdSense aqui -->
+  <div class="ad-banner ad-banner-leaderboard">
+    <div class="ad-banner-inner">
+      🖥️ Espaço para Anúncio — Google AdSense (728×90)
+      <span>Cole aqui: &lt;script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"&gt;&lt;/script&gt;</span>
+    </div>
+  </div>
+
+  <!-- NOTÍCIAS -->
+  <div class="section-header">
+    <div class="section-title">Últimas Notícias</div>
+    <a href="#" class="see-all">Ver tudo →</a>
+  </div>
+
+  <div class="news-grid">
+    <a href="#" class="news-card large">
+      <div class="card-img" style="background:linear-gradient(135deg,#0d1f3c,#1a0d3c);">🚗</div>
+      <div class="card-body">
+        <div class="card-tag tag-news">// Notícia</div>
+        <h3>GTA VI: Rockstar revela novos detalhes do mapa e confirma data de lançamento</h3>
+        <p>A Rockstar Games surpreendeu os fãs ao divulgar imagens inéditas de Vice City e confirmar que o jogo terá o maior mapa já criado pela empresa.</p>
+        <div class="card-meta">
+          <span>há 2 horas</span>
+          <span>💬 348</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="news-card">
+      <div class="card-img" style="background:linear-gradient(135deg,#1f0d1a,#0d1f1a);">⚡</div>
+      <div class="card-body">
+        <div class="card-tag tag-tech">// Tech</div>
+        <h3>RTX 5090 quebra todos os benchmarks conhecidos</h3>
+        <p>NVIDIA apresenta a nova geração com performance 2x maior.</p>
+        <div class="card-meta">
+          <span>há 5 horas</span>
+          <span>💬 127</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="news-card">
+      <div class="card-img" style="background:linear-gradient(135deg,#1a1a0d,#0d1a3c);">🏆</div>
+      <div class="card-body">
+        <div class="card-tag tag-news">// Notícia</div>
+        <h3>The Game Awards anuncia indicados — veja a lista completa</h3>
+        <p>Grandes títulos disputam o prêmio de Jogo do Ano.</p>
+        <div class="card-meta">
+          <span>há 8 horas</span>
+          <span>💬 89</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="section-header">
+    <div class="section-title">Reviews Recentes</div>
+    <a href="#" class="see-all">Ver tudo →</a>
+  </div>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-img" style="background:linear-gradient(135deg,#1a0d3c,#0d1f3c);">⚔️
+        <div class="score-badge score-9">9.5</div>
+      </div>
+      <div class="review-body">
+        <div class="card-tag tag-review" style="font-size:0.65rem;margin-bottom:6px;">// Review</div>
+        <h4>Elden Ring: Nightreign</h4>
+        <p>Uma expansão que redefine o gênero souls-like.</p>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-img" style="background:linear-gradient(135deg,#0d1f1a,#1a1f0d);">🌿
+        <div class="score-badge score-8">8.8</div>
+      </div>
+      <div class="review-body">
+        <div class="card-tag tag-review" style="font-size:0.65rem;margin-bottom:6px;">// Review</div>
+        <h4>Hollow Knight: Silksong</h4>
+        <p>A espera valeu cada segundo de gameplay.</p>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-img" style="background:linear-gradient(135deg,#1f1a0d,#3c1a0d);">🔫
+        <div class="score-badge score-8">8.2</div>
+      </div>
+      <div class="review-body">
+        <div class="card-tag tag-review" style="font-size:0.65rem;margin-bottom:6px;">// Review</div>
+        <h4>Marathon</h4>
+        <p>Bungie aposta no extraction shooter futurista.</p>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="review-img" style="background:linear-gradient(135deg,#0d1f3c,#1f0d3c);">🤖
+        <div class="score-badge score-9">9.1</div>
+      </div>
+      <div class="review-body">
+        <div class="card-tag tag-review" style="font-size:0.65rem;margin-bottom:6px;">// Review</div>
+        <h4>Death Stranding 2</h4>
+        <p>Kojima entrega obra-prima conectiva e visceral.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AFILIADOS — Produtos Recomendados -->
+  <div class="affiliate-section">
+    <div class="section-header">
+      <div class="section-title">Produtos Recomendados</div>
+      <a href="#" class="see-all">Ver mais →</a>
+    </div>
+
+    <div class="affiliate-grid">
+      <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="affiliate-card">
+        <div class="affiliate-img">🖱️</div>
+        <div class="affiliate-info">
+          <h4>Logitech G Pro X Superlight 2</h4>
+          <p>Mouse sem fio leve e preciso, favorito dos pros de FPS</p>
+          <div class="affiliate-price">
+            <span class="price-new">R$ 689</span>
+            <span class="price-old">R$ 899</span>
+            <span class="price-off">-23%</span>
+          </div>
+        </div>
+        <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="btn-affiliate">🛒 Ver na Amazon</a>
+      </a>
+
+      <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="affiliate-card">
+        <div class="affiliate-img">🎧</div>
+        <div class="affiliate-info">
+          <h4>HyperX Cloud III Wireless</h4>
+          <p>Headset sem fio com 120h de bateria e áudio espacial</p>
+          <div class="affiliate-price">
+            <span class="price-new">R$ 549</span>
+            <span class="price-old">R$ 749</span>
+            <span class="price-off">-27%</span>
+          </div>
+        </div>
+        <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="btn-affiliate">🛒 Ver na Amazon</a>
+      </a>
+
+      <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="affiliate-card">
+        <div class="affiliate-img">⌨️</div>
+        <div class="affiliate-info">
+          <h4>Keychron Q3 Max</h4>
+          <p>Teclado mecânico TKL com switches personalizados</p>
+          <div class="affiliate-price">
+            <span class="price-new">R$ 899</span>
+            <span class="price-old">R$ 1.199</span>
+            <span class="price-off">-25%</span>
+          </div>
+        </div>
+        <a href="https://amzn.to/SEU-LINK-AQUI" target="_blank" class="btn-affiliate">🛒 Ver na Amazon</a>
+      </a>
+    </div>
+  </div>
+
+  <!-- BANNER ADSENSE RETÂNGULO (300x250) no meio do conteúdo -->
+  <div class="content-with-sidebar">
+    <div>
+      <!-- GUIAS -->
+      <div class="section-header">
+        <div class="section-title">Guias & Tutoriais</div>
+        <a href="#" class="see-all">Ver tudo →</a>
+      </div>
+
+      <div class="guides-list">
+        <a href="#" class="guide-item">
+          <div class="guide-icon">🖥️</div>
+          <div class="guide-info">
+            <h4>Como montar um PC Gamer por R$3.000 em 2026</h4>
+            <p>Guia completo com as melhores peças custo-benefício do mercado atual</p>
+          </div>
+          <div class="guide-arrow">→</div>
+        </a>
+        <a href="#" class="guide-item">
+          <div class="guide-icon">⚔️</div>
+          <div class="guide-info">
+            <h4>Elden Ring: Melhor build para iniciantes — guia passo a passo</h4>
+            <p>Aprenda as melhores classes, atributos e armas para começar sua jornada</p>
+          </div>
+          <div class="guide-arrow">→</div>
+        </a>
+        <a href="#" class="guide-item">
+          <div class="guide-icon">🎯</div>
+          <div class="guide-info">
+            <h4>Valorant: Como melhorar sua mira e subir de rank mais rápido</h4>
+            <p>Dicas de pro players e configurações que realmente fazem diferença</p>
+          </div>
+          <div class="guide-arrow">→</div>
+        </a>
+        <a href="#" class="guide-item">
+          <div class="guide-icon">📺</div>
+          <div class="guide-info">
+            <h4>PS5 vs Xbox Series X: Qual console vale mais a pena em 2026?</h4>
+            <p>Comparativo completo de performance, exclusivos e preço</p>
+          </div>
+          <div class="guide-arrow">→</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SIDEBAR COM ANÚNCIO -->
+    <aside class="sidebar-ad">
+      <!-- Cole seu AdSense 300x250 aqui -->
+      <div class="ad-banner ad-banner-rectangle">
+        <div class="ad-banner-inner">
+          📦 Anúncio<br>AdSense<br>(300×250)
+          <span>Cole o código do AdSense aqui</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- PREMIUM BANNER -->
+  <div class="premium-banner">
+    <div class="premium-text">
+      <h3>GAMEZONE <span>PREMIUM</span></h3>
+      <p>Sem anúncios, reviews exclusivos antes de todo mundo e acesso a guias avançados.</p>
+      <div class="premium-perks">
+        <span class="perk">Sem anúncios</span>
+        <span class="perk">Reviews antecipados</span>
+        <span class="perk">Guias exclusivos</span>
+        <span class="perk">Badge no perfil</span>
+      </div>
+    </div>
+    <div class="premium-cta">
+      <div class="premium-price">R$14,90 <span>/mês</span></div>
+      <a href="#" class="btn btn-primary" style="margin-top:12px;width:100%;justify-content:center;">⚡ Assinar Premium</a>
+      <p>Cancele quando quiser</p>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bottom-nav-item active">
+    <span class="nav-icon">🏠</span>
+    Home
+  </button>
+  <button class="bottom-nav-item">
+    <span class="nav-icon">📰</span>
+    Notícias
+  </button>
+  <button class="bottom-nav-item">
+    <span class="nav-icon">⭐</span>
+    Reviews
+  </button>
+  <button class="bottom-nav-item">
+    <span class="nav-icon">📖</span>
+    Guias
+  </button>
+  <button class="bottom-nav-item">
+    <span class="nav-icon">👤</span>
+    Perfil
+  </button>
+</nav>
+
+<script>
+  // Bottom nav interaction
+  document.querySelectorAll('.bottom-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
